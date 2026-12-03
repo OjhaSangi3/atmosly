@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atmosly — Live Weather & City Forecast</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom External Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        atmos: {
+                            dark: '#0B1120',
+                            card: 'rgba(30, 41, 59, 0.65)',
+                            accent: '#38BDF8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- Top Navigation & Brand -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <!-- Brand Logo: Atmosly -->
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-3">
+                    <!-- Custom Colored Vector Logo -->
+                    <div class="w-12 h-12 rounded-2xl bg-white/95 border border-sky-300/40 p-1 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
+                        <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="sunGrad" x1="70" y1="12" x2="96" y2="38" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#FDE047"/>
+                                    <stop offset="100%" stop-color="#F59E0B"/>
+                                </linearGradient>
+                                <linearGradient id="cloudGrad" x1="40" y1="22" x2="100" y2="56" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#38BDF8"/>
+                                    <stop offset="100%" stop-color="#0284C7"/>
+                                </linearGradient>
+                                <linearGradient id="oceanGrad" x1="16" y1="36" x2="64" y2="96" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#E0F2FE"/>
+                                    <stop offset="100%" stop-color="#BAE6FD"/>
+                                </linearGradient>
+                                <linearGradient id="globeStrokeGrad" x1="16" y1="36" x2="64" y2="96" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#0284C7"/>
+                                    <stop offset="100%" stop-color="#1E3A8A"/>
+                                </linearGradient>
+                                <linearGradient id="landGrad" x1="25" y1="40" x2="58" y2="90" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#10B981"/>
+                                    <stop offset="100%" stop-color="#047857"/>
+                                </linearGradient>
+                                <linearGradient id="thermoGrad" x1="76" y1="48" x2="76" y2="104" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#F97316"/>
+                                    <stop offset="100%" stop-color="#DC2626"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Sun Rays -->
+                            <g stroke="#F59E0B" stroke-width="3.6" stroke-linecap="round">
+                                <line x1="81" y1="11" x2="81" y2="16"/>
+                                <line x1="70" y1="15.5" x2="73.5" y2="19"/>
+                                <line x1="92" y1="15.5" x2="88.5" y2="19"/>
+                                <line x1="97" y1="26" x2="92" y2="26"/>
+                                <line x1="94" y1="36" x2="90" y2="33"/>
+                            </g>
+                            <!-- Rising Sun Dome -->
+                            <path d="M70 28 A11 11 0 0 1 91 29 C86 26 78 25 70 28 Z" fill="url(#sunGrad)"/>
+
+                            <!-- Cloud Silhouette -->
+                            <path d="M36 41 C40 36 45 34 50 34 C53 24 66 21 74 29 C76 31 77 34 77 36 C83 35 90 39 91 45 C97 45 102 49 102 55 C102 60 98 63 93 63 L86 63 L86 50 C86 43 80 38 74 38 C69 38 65 41 63 45 C56 40 46 38 36 41 Z" fill="url(#cloudGrad)"/>
+
+                            <!-- Globe Base -->
+                            <circle cx="48" cy="68" r="31" fill="url(#oceanGrad)" stroke="url(#globeStrokeGrad)" stroke-width="3.2"/>
+                            
+                            <!-- Latitude & Longitude Grid Lines -->
+                            <path d="M18 65 C28 69 38 71 48 71" stroke="url(#globeStrokeGrad)" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M22 80 C30 83 39 84 47 84" stroke="url(#globeStrokeGrad)" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M34 40 C24 54 24 82 35 96" stroke="url(#globeStrokeGrad)" stroke-width="2.8" stroke-linecap="round"/>
+
+                            <!-- Continents -->
+                            <path d="M43 39 C50 38 58 40 62 44 C58 47 53 46 50 49 C48 51 52 53 49 56 C46 59 40 58 38 62 C36 66 41 69 44 70 C48 71 55 72 57 77 C59 82 52 90 45 95 C43 90 44 82 41 77 C38 72 30 70 28 63 C26 57 32 47 38 42 C40 40 41 39 43 39 Z" fill="url(#landGrad)"/>
+
+                            <!-- Horizontal Wind Lines -->
+                            <line x1="89" y1="71" x2="101" y2="71" stroke="#0284C7" stroke-width="3.8" stroke-linecap="round"/>
+                            <line x1="89" y1="80" x2="98" y2="80" stroke="#0284C7" stroke-width="3.8" stroke-linecap="round"/>
+                            <line x1="89" y1="89" x2="95" y2="89" stroke="#0284C7" stroke-width="3.8" stroke-linecap="round"/>
+
+                            <!-- Thermometer Outer Shell -->
+                            <path d="M67 51 A8.5 8.5 0 0 1 84 51 L84 82 A14.5 14.5 0 1 1 67 82 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.4"/>
+                            <!-- Thermometer Inner Mercury & Bulb -->
+                            <rect x="73" y="56" width="5" height="32" rx="2.5" fill="url(#thermoGrad)"/>
+                            <circle cx="75.5" cy="92.5" r="8.8" fill="url(#thermoGrad)"/>
+                            <!-- Bulb Gloss Reflection -->
+                            <path d="M71.5 90.5 A4.5 4.5 0 0 0 74.5 95.5" stroke="#FEF08A" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-sky-300">Atmosly</span>
+                        <span class="block text-[11px] font-medium text-slate-400 -mt-1">Live Weather Intelligence</span>
+                    </div>
+                </div>
+
+                <!-- Unit Toggle (Mobile visible) -->
+                <div class="flex sm:hidden items-center bg-slate-900/80 rounded-xl p-1 border border-white/10">
+                    <button id="unit-c-mobile" onclick="setUnit('C')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-white transition">°C</button>
+                    <button id="unit-f-mobile" onclick="setUnit('F')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">°F</button>
+                </div>
+            </div>
+
+            <!-- City Search Bar -->
+            <div class="relative w-full sm:max-w-md">
+                <div class="relative flex items-center">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="city-search-input" 
+                        placeholder="Search any city (e.g., Siliguri, Tokyo, London)..." 
+                        autocomplete="off"
+                        class="w-full glass-input text-sm text-white placeholder-slate-400 pl-10 pr-24 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/50 transition"
+                    >
+                    <button 
+                        onclick="detectUserLocation()" 
+                        title="Use My Current Location"
+                        class="absolute right-2 flex items-center gap-1 text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 px-2.5 py-1.5 rounded-lg transition"
+                    >
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                        <span class="hidden xs:inline">Locate</span>
+                    </button>
+                </div>
+
+                <!-- Autocomplete Search Dropdown -->
+                <div id="search-results" class="hidden absolute left-0 right-0 mt-2 bg-slate-900/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl overflow-hidden z-50">
+                    <!-- Dynamic results injected here -->
+                </div>
+            </div>
+
+            <!-- Unit Toggle (Desktop) -->
+            <div class="hidden sm:flex items-center gap-3">
+                <div class="flex items-center bg-slate-900/80 rounded-xl p-1 border border-white/10">
+                    <button id="unit-c" onclick="setUnit('C')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow transition">°C</button>
+                    <button id="unit-f" onclick="setUnit('F')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">°F</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass-panel bg-slate-900/90 border border-sky-500/30 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm">
+            <i data-lucide="info" class="w-5 h-5 text-sky-400 shrink-0"></i>
+            <span id="toast-message">Notification message</span>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- Loading Skeleton Overlay -->
+        <div id="loading-state" class="hidden py-20 flex flex-col items-center justify-center text-center">
+            <div class="w-12 h-12 border-4 border-sky-500/30 border-t-sky-400 rounded-full animate-spin mb-4"></div>
+            <p class="text-slate-300 font-medium">Fetching live atmospheric data...</p>
+        </div>
+
+        <!-- Main Weather Content -->
+        <div id="weather-content" class="space-y-6">
+            
+            <!-- Top Row: Today's Hero Card + Today's Highlights Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Today's Main Weather Card (5 cols) -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -top-16 -right-16 w-48 h-48 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                    
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/20 text-sky-300 text-xs font-semibold mb-3">
+                                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                                    TODAY'S WEATHER
+                                </div>
+                                <h1 id="city-name" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Siliguri</h1>
+                                <p id="country-name" class="text-sm text-slate-400 mt-0.5">West Bengal, India</p>
+                            </div>
+                            <div class="text-right">
+                                <p id="current-date" class="text-xs font-medium text-slate-300">--</p>
+                                <p id="local-time" class="text-xs text-slate-400 mt-0.5">--:--</p>
+                            </div>
+                        </div>
+
+                        <!-- Main Temperature & Icon -->
+                        <div class="my-8 flex items-center justify-between">
+                            <div>
+                                <div class="flex items-start">
+                                    <span id="current-temp" class="text-6xl sm:text-7xl font-extrabold tracking-tighter text-white">--</span>
+                                    <span id="current-unit" class="text-2xl sm:text-3xl font-bold text-sky-400 mt-2 ml-1">°C</span>
+                                </div>
+                                <p id="weather-condition" class="text-lg font-medium text-sky-200 mt-2">Clear Sky</p>
+                            </div>
+                            <div id="main-weather-icon" class="weather-glow text-sky-400">
+                                <!-- Dynamic SVG Icon -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- High / Low & Feels Like Footer -->
+                    <div class="pt-5 border-t border-white/10 flex items-center justify-between text-sm">
+                        <div class="flex items-center gap-4">
+                            <span class="text-slate-300">H: <strong id="temp-max" class="text-white">--°</strong></span>
+                            <span class="text-slate-300">L: <strong id="temp-min" class="text-white">--°</strong></span>
+                        </div>
+                        <span class="text-slate-400">Feels like <strong id="feels-like" class="text-slate-200">--°</strong></span>
+                    </div>
+                </div>
+
+                <!-- Today's Atmospheric Highlights (7 cols) -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-5">
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="activity" class="w-5 h-5 text-sky-400"></i>
+                            Today's Atmospheric Highlights
+                        </h2>
+                        <span class="text-xs text-slate-400">Live Telemetry</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <!-- Humidity -->
+                        <div class="bg-slate-900/50 border border-white/5 rounded-2xl p-4">
+                            <div class="flex items-center gap-2 text-slate-400 text-xs font-medium mb-2">
+                                <i data-lucide="droplets" class="w-4 h-4 text-sky-400"></i>
+                                Humidity
+                            </div>
+                            <p id="humidity-val" class="text-2xl font-bold text-white">--%</p>
+                            <p id="humidity-desc" class="text-xs text-slate-400 mt-1">Comfortable</p>
+                        </div>
+
+                        <!-- Wind Speed -->
+                        <div class="bg-slate-900/50 border border-white/5 rounded-2xl p-4">
+                            <div class="flex items-center gap-2 text-slate-400 text-xs font-medium mb-2">
+                                <i data-lucide="wind" class="w-4 h-4 text-teal-400"></i>
+                                Wind Speed
+                            </div>
+                            <p id="wind-val" class="text-2xl font-bold text-white">-- <span class="text-sm font-normal text-slate-400">km/h</span></p>
+                            <p id="wind-dir" class="text-xs text-slate-400 mt-1">Direction: --</p>
+                        </div>
+
+                        <!-- UV Index -->
+                        <div class="bg-slate-900/50 border border-white/5 rounded-2xl p-4">
+                            <div class="flex items-center gap-2 text-slate-400 text-xs font-medium mb-2">
+                                <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+                                Max UV Index
+                            </div>
+                            <p id="uv-val" class="text-2xl font-bold text-white">--</p>
+                            <p id="uv-desc" class="text-xs text-slate-400 mt-1">Moderate</p>
+                        </div>
+
+                        <!-- Precipitation -->
+                        <div class="bg-slate-900/50 border border-white/5 rounded-2xl p-4">
+                            <div class="flex items-center gap-2 text-slate-400 text-xs font-medium mb-2">
+                                <i data-lucide="cloud-rain" class="w-4 h-4 text-indigo-400"></i>
+                                Rain Chance
+                            </div>
+                            <p id="rain-val" class="text-2xl font-bold text-white">--%</p>
+                            <p class="text-xs text-slate-400 mt-1">Today's peak</p>
+                        </div>
+
+                        <!-- Pressure -->
+                        <div class="bg-slate-900/50 border border-white/5 rounded-2xl p-4">
+                            <div class="flex items-center gap-2 text-slate-400 text-xs font-medium mb-2">
+                                <i data-lucide="gauge" class="w-4 h-4 text-purple-400"></i>
+                                Pressure
+                            </div>
+                            <p id="pressure-val" class="text-2xl font-bold text-white">-- <span class="text-sm font-normal text-slate-400">hPa</span></p>
+                            <p class="text-xs text-slate-400 mt-1">Surface level</p>
+                        </div>
+
+                        <!-- Sunrise & Sunset -->
+                        <div class="bg-slate-900/50 border border-white/5 rounded-2xl p-4">
+                            <div class="flex items-center gap-2 text-slate-400 text-xs font-medium mb-2">
+                                <i data-lucide="sunrise" class="w-4 h-4 text-orange-400"></i>
+                                Sun Schedule
+                            </div>
+                            <div class="space-y-1 mt-1">
+                                <p class="text-xs text-slate-300 flex justify-between"><span>Rise:</span> <strong id="sunrise-val" class="text-white">--:--</strong></p>
+                                <p class="text-xs text-slate-300 flex justify-between"><span>Set:</span> <strong id="sunset-val" class="text-white">--:--</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hourly Forecast for Today -->
+            <div class="glass-panel rounded-3xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="clock" class="w-5 h-5 text-sky-400"></i>
+                        Today's Hourly Forecast
+                    </h2>
+                    <span class="text-xs text-slate-400">Next 24 Hours</span>
+                </div>
+                <div id="hourly-container" class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                    <!-- Hourly cards injected dynamically -->
+                </div>
+            </div>
+
+            <!-- 7-Day Weekly Forecast -->
+            <div class="glass-panel rounded-3xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="w-5 h-5 text-sky-400"></i>
+                        7-Day Extended Forecast
+                    </h2>
+                    <span class="text-xs text-slate-400">Daily Min / Max</span>
+                </div>
+                <div id="weekly-container" class="divide-y divide-white/10">
+                    <!-- Weekly rows injected dynamically -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-slate-500 border-t border-white/5 mt-8">
+        <p class="font-medium text-slate-400">Atmosly Weather Platform</p>
+        <p class="mt-1">Powered by live meteorological & geocoding APIs • Real-time global city coverage</p>
+    </footer>
+
+    <!-- External Application JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>

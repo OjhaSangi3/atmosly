@@ -1,0 +1,11 @@
+/* ==========================================ATMOSLY — CUSTOM STYLES & GLASSMORPHISM========================================== */
+
+body {background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 45%, #090d16 100%);min-height: 100vh;color: #f8fafc;}
+.glass-panel {background: rgba(30, 41, 59, 0.55);backdrop-filter: blur(16px);-webkit-backdrop-filter: blur(16px);border: 1px solid rgba(255, 255, 255, 0.08);}
+.glass-input {background: rgba(15, 23, 42, 0.75);backdrop-filter: blur(12px);border: 1px solid rgba(255, 255, 255, 0.12);}
+
+/* Custom scrollbar hiding for horizontal hourly forecast */
+.no-scrollbar::-webkit-scrollbar {display: none;}
+.no-scrollbar {-ms-overflow-style: none;scrollbar-width: none;}
+/* Subtle pulsing glow for active weather hero icon */@keyframes pulseGlow {0%, 100% {opacity: 0.75;transform: scale(1);}50% {opacity: 1;transform: scale(1.06);}}
+.weather-glow {animation: pulseGlow 4s infinite ease-in-out
