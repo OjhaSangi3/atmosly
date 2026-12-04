@@ -4,16 +4,16 @@
 let currentUnit = 'C'; // 'C' or 'F'
 let currentWeatherData = null;
 let currentLocation = {
-    name: 'Siliguri',
+    name: 'Contai',
     country: 'West Bengal, India',
-    lat: 26.7271,
-    lon: 88.3953
+    lat: 21.7792,
+    lon: 87.7446
 };
 
 // Initialize Lucide icons and load initial weather on page load
 document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
-    fetchWeatherForLocation(currentLocation);
+    detectUserLocation(currentLocation);
 });
 
 // ==========================================
@@ -25,7 +25,7 @@ function showToast(message) {
     const toastMsg = document.getElementById('toast-message');
     toastMsg.textContent = message;
     toastBox.classList.remove('translate-y-20', 'opacity-0');
-    
+
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => {
         toastBox.classList.add('translate-y-20', 'opacity-0');
@@ -162,14 +162,49 @@ function detectUserLocation() {
         async (position) => {
             const lat = position.coords.latitude;
             const lon = position.coords.longitude;
-            
-            currentLocation = {
-                name: 'Your Location',
-                country: `${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`,
-                lat,
-                lon
-            };
-            fetchWeatherForLocation(currentLocation);
+
+            try {
+                // Get location name using reverse geocoding
+                const response = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`
+                );
+
+                const data = await response.json();
+
+                const address = data.address || {};
+
+                const locationName =
+                    address.city ||
+                    address.town ||
+                    address.village ||
+                    address.suburb ||
+                    address.county ||
+                    'Your Location';
+
+                const country = address.country || '';
+
+                currentLocation = {
+                    name: locationName,
+                    country: country,
+                    lat,
+                    lon
+                };
+
+                // Fetch weather using the location
+                fetchWeatherForLocation(currentLocation);
+
+            } catch (error) {
+                console.error('Reverse geocoding error:', error);
+
+                currentLocation = {
+                    name: 'Your Location',
+                    country: '',
+                    lat,
+                    lon
+                };
+
+                fetchWeatherForLocation(currentLocation);
+            }
         },
         () => {
             showToast('Location permission denied. Please search for your city.');
@@ -183,16 +218,16 @@ function detectUserLocation() {
 async function fetchWeatherForLocation(loc) {
     const loadingEl = document.getElementById('loading-state');
     const contentEl = document.getElementById('weather-content');
-    
+
     loadingEl.classList.remove('hidden');
     contentEl.classList.add('opacity-40');
 
     try {
         const apiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=auto`;
-        
+
         const response = await fetch(apiUrl);
         if (!response.ok) throw new Error('Weather API request failed');
-        
+
         const data = await response.json();
         currentWeatherData = data;
         renderWeatherUI(data);
@@ -251,7 +286,7 @@ function renderWeatherUI(data) {
     // Header Location & Time
     document.getElementById('city-name').textContent = currentLocation.name;
     document.getElementById('country-name').textContent = currentLocation.country;
-    
+
     const now = new Date();
     document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
     document.getElementById('local-time').textContent = `Timezone: ${data.timezone_abbreviation || 'Local'}`;
@@ -261,7 +296,7 @@ function renderWeatherUI(data) {
     document.getElementById('current-temp').textContent = formatTemp(current.temperature_2m);
     document.getElementById('current-unit').textContent = `°${currentUnit}`;
     document.getElementById('weather-condition').textContent = meta.label;
-    
+
     const mainIconContainer = document.getElementById('main-weather-icon');
     mainIconContainer.innerHTML = `<i data-lucide="${meta.icon}" class="w-20 h-20 sm:w-24 sm:h-24 ${meta.color}"></i>`;
 
